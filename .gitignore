@@ -1,0 +1,16 @@
+node_modules/
+server/.env
+server/uploads/
+# Dependencies
+node_modules/
+server/node_modules/
+
+# Environment variables
+.env
+server/.env
+
+# Uploaded files
+server/uploads/
+
+# Logs
+*.log
