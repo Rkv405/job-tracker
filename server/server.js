@@ -1,3 +1,4 @@
+
 const express = require("express");
 const dotenv = require("dotenv");
 const cors = require("cors");
@@ -9,33 +10,45 @@ dotenv.config();
 
 const app = express();
 
-app.use(cors());
+// Middleware
+app.use(cors({
+    origin: process.env.CLIENT_URL || true
+}));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// create uploads folder if missing
+// Local uploads (temporary until cloud storage is configured)
 const uploadsDir = path.join(__dirname, "uploads");
-if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir);
 
-// serve uploaded files
+if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
 app.use("/uploads", express.static(uploadsDir));
 
-// serve frontend
+// Frontend
 app.use(express.static(path.join(__dirname, "../client")));
 
-// api routes
+// API routes
 app.use("/api/jobs", require("./routes/jobRoutes"));
 app.use("/api/profile", require("./routes/profileRoutes"));
 
-// test db connection on startup
+// Database connection check
 pool.query("SELECT 1")
     .then(() => console.log("MySQL Connected Successfully"))
-    .catch(err => console.error("MySQL Connection Error:", err.message));
+    .catch(err => {
+        console.error("MySQL Connection Error:", err.message);
+        process.exit(1);
+    });
 
-// serve jt.html for all other routes
+// Frontend fallback
 app.get("*", (req, res) => {
     res.sendFile(path.join(__dirname, "../client/jt.html"));
 });
 
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => console.log(`Server running on http://localhost:${PORT}`));
+
+app.listen(PORT, () => {
+    console.log(`Server running on port ${PORT}`);
+});
